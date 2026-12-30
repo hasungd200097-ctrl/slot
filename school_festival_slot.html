@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCHOOL FESTIVAL GAME - 행운의 슬롯</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #1f2937;
+  }
+  .container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 28px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    border: 2px solid #f3f4f6;
+  }
+  .admin-trigger {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0.35;
+    transition: opacity 0.2s, transform 0.2s;
+    padding: 6px;
+    border-radius: 50%;
+  }
+  .admin-trigger:hover {
+    opacity: 0.9;
+    background: #f3f4f6;
+    transform: rotate(30deg);
+  }
+  .badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #d97706;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 900;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    margin-bottom: 24px;
+  }
+  .slot-machine {
+    background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%);
+    padding: 18px;
+    border-radius: 22px;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.2), 0 10px 20px rgba(79, 70, 229, 0.25);
+    margin-bottom: 20px;
+  }
+  .reels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: #1e1b4b;
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .reel {
+    background: #ffffff;
+    height: 96px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 52px;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.12);
+    user-select: none;
+    transition: transform 0.15s;
+  }
+  .reel.spinning {
+    animation: bounce 0.12s infinite alternate;
+  }
+  @keyframes bounce {
+    from { transform: translateY(-3px) scale(0.97); }
+    to { transform: translateY(3px) scale(1.03); }
+  }
+  .spin-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 18px;
+    padding: 18px;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    margin-bottom: 18px;
+  }
+  .spin-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(234, 88, 12, 0.45);
+  }
+  .spin-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .spin-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .result-box {
+    background: #f9fafb;
+    border: 2px dashed #e5e7eb;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #374151;
+    margin-bottom: 20px;
+    min-height: 62px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.25s;
+  }
+  .result-box.win-1 {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+    font-size: 20px;
+  }
+  .result-box.win-2 {
+    background: #e0e7ff;
+    border-color: #6366f1;
+    color: #3730a3;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    background: #f3f4f6;
+    padding: 12px 8px;
+    border-radius: 14px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+  }
+  .rules {
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: left;
+    margin-bottom: 16px;
+    border: 1px solid #e2e8f0;
+  }
+  .rules-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 10px;
+  }
+  .rule-item {
+    font-size: 14px;
+    color: #475569;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rule-item:last-child {
+    margin-bottom: 0;
+  }
+  .footer-note {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  /* Modal & Admin Panel */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal {
+    background: #ffffff;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 22px;
+    padding: 24px;
+    text-align: left;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+  }
+  .close-btn {
+    background: #f3f4f6;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    color: #4b5563;
+  }
+  .modal-desc {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .input-group {
+    margin-bottom: 14px;
+  }
+  .input-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .input-row input[type="range"] {
+    flex: 1;
+    accent-color: #4f46e5;
+  }
+  .input-row input[type="number"],
+  .pw-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .input-row input[type="number"] {
+    width: 74px;
+    text-align: right;
+  }
+  .remain-box {
+    background: #f3f4f6;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f2937;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .error-msg {
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-secondary {
+    flex: 1;
+    padding: 11px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+    cursor: pointer;
+  }
+  .btn-primary {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: #4f46e5;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <button class="admin-trigger" id="openAdminBtn" title="운영자 설정">⚙️</button>
+  
+  <div class="badge">SCHOOL FESTIVAL GAME</div>
+  <h1>🎉 행운의 슬롯 🎉</h1>
+  <p class="subtitle">버튼을 눌러 그림 3개를 맞혀 보세요!</p>
+
+  <div class="slot-machine">
+    <div class="reels">
+      <div class="reel" id="reel0">🍀</div>
+      <div class="reel" id="reel1">⭐</div>
+      <div class="reel" id="reel2">🎈</div>
+    </div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn">🎰 돌리기!</button>
+
+  <div class="result-box" id="resultBox">준비됐나요? 버튼을 눌러 보세요!</div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">참여</div>
+      <div class="stat-value" id="totalCount">0회</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">3개 일치</div>
+      <div class="stat-value" id="win3Count">0회</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">2개 일치</div>
+      <div class="stat-value" id="win2Count">0회</div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div class="rules-title">게임 방법</div>
+    <div class="rule-item">🎊 <strong>같은 그림 3개</strong> = 1등</div>
+    <div class="rule-item">✨ <strong>같은 그림 2개</strong> = 참가상</div>
+    <div class="rule-item">🙂 <strong>모두 다르면</strong> 다음 기회에!</div>
+  </div>
+
+  <div class="footer-note">무료 참여 게임 · 현금이나 참가비를 걸지 않고 운영하세요.</div>
+</div>
+
+<!-- 비밀번호 확인 모달 -->
+<div class="modal-backdrop" id="pwModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔒 운영자 인증</div>
+      <button class="close-btn" id="closePwModal">✕</button>
+    </div>
+    <p class="modal-desc">확률 설정을 열려면 운영자 비밀번호를 입력하세요.</p>
+    <div class="input-group">
+      <input type="password" id="pwInput" class="pw-input" placeholder="비밀번호 입력" inputmode="numeric">
+    </div>
+    <div class="error-msg" id="pwError">비밀번호가 일치하지 않습니다.</div>
+    <div class="btn-row">
+      <button class="btn-primary" id="submitPwBtn">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 운영자 확률 설정 모달 -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ 운영자 확률 설정</div>
+      <button class="close-btn" id="closeAdminModal">✕</button>
+    </div>
+    <p class="modal-desc">축제 운영 전에 설정하세요. 두 확률의 합은 100%를 넘을 수 없습니다.</p>
+    
+    <div class="input-group">
+      <label for="prob3Num"><span>3개 일치 확률</span></label>
+      <div class="input-row">
+        <input type="range" id="prob3Range" min="0" max="100" value="10">
+        <input type="number" id="prob3Num" min="0" max="100" value="10"> %
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="prob2Num"><span>2개 일치 확률</span></label>
+      <div class="input-row">
+        <input type="range" id="prob2Range" min="0" max="100" value="30">
+        <input type="number" id="prob2Num" min="0" max="100" value="30"> %
+      </div>
+    </div>
+
+    <div class="remain-box">
+      <span>모두 다를 확률</span>
+      <span id="prob0Display">60%</span>
+    </div>
+
+    <div class="error-msg" id="probError">두 확률의 합은 100%를 넘을 수 없습니다.</div>
+
+    <div class="btn-row" style="margin-bottom: 8px;">
+      <button class="btn-secondary" id="resetProbBtn">기본 확률로 초기화</button>
+      <button class="btn-secondary" id="resetStatsBtn">기록 초기화</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="saveProbBtn">저장 후 닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SYMBOLS = ['🍀', '⭐', '🎈', '🎁', '🍎', '💎', '👑'];
+  const ADMIN_PW = '6974';
+
+  let prob3 = 10;
+  let prob2 = 30;
+  let totalCount = 0;
+  let win3Count = 0;
+  let win2Count = 0;
+  let isSpinning = false;
+
+  const reels = [
+    document.getElementById('reel0'),
+    document.getElementById('reel1'),
+    document.getElementById('reel2')
+  ];
+  const spinBtn = document.getElementById('spinBtn');
+  const resultBox = document.getElementById('resultBox');
+  const totalCountEl = document.getElementById('totalCount');
+  const win3CountEl = document.getElementById('win3Count');
+  const win2CountEl = document.getElementById('win2Count');
+
+  // Modals
+  const openAdminBtn = document.getElementById('openAdminBtn');
+  const pwModal = document.getElementById('pwModal');
+  const closePwModal = document.getElementById('closePwModal');
+  const pwInput = document.getElementById('pwInput');
+  const submitPwBtn = document.getElementById('submitPwBtn');
+  const pwError = document.getElementById('pwError');
+
+  const adminModal = document.getElementById('adminModal');
+  const closeAdminModal = document.getElementById('closeAdminModal');
+  const prob3Range = document.getElementById('prob3Range');
+  const prob3Num = document.getElementById('prob3Num');
+  const prob2Range = document.getElementById('prob2Range');
+  const prob2Num = document.getElementById('prob2Num');
+  const prob0Display = document.getElementById('prob0Display');
+  const probError = document.getElementById('probError');
+  const resetProbBtn = document.getElementById('resetProbBtn');
+  const resetStatsBtn = document.getElementById('resetStatsBtn');
+  const saveProbBtn = document.getElementById('saveProbBtn');
+
+  function getRandomSymbol(exclude = []) {
+    const filtered = SYMBOLS.filter(s => !exclude.includes(s));
+    return filtered[Math.floor(Math.random() * filtered.length)];
+  }
+
+  function generateOutcome(type) {
+    if (type === '3') {
+      const sym = getRandomSymbol();
+      return [sym, sym, sym];
+    } else if (type === '2') {
+      const symMain = getRandomSymbol();
+      const symOther = getRandomSymbol([symMain]);
+      const arr = [symMain, symMain, symOther];
+      // Shuffle
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    } else {
+      const s1 = getRandomSymbol();
+      const s2 = getRandomSymbol([s1]);
+      const s3 = getRandomSymbol([s1, s2]);
+      return [s1, s2, s3];
+    }
+  }
+
+  spinBtn.addEventListener('click', () => {
+    if (isSpinning) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
+    resultBox.className = 'result-box';
+    resultBox.textContent = '두구두구두구... 행운을 빌어요! 🎲';
+
+    reels.forEach(r => r.classList.add('spinning'));
+
+    const interval = setInterval(() => {
+      reels.forEach(r => {
+        r.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+      });
+    }, 80);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      reels.forEach(r => r.classList.remove('spinning'));
+
+      const rand = Math.random() * 100;
+      let outcomeType = '0';
+      if (rand < prob3) {
+        outcomeType = '3';
+      } else if (rand < prob3 + prob2) {
+        outcomeType = '2';
+      }
+
+      const finalSymbols = generateOutcome(outcomeType);
+      reels.forEach((r, idx) => {
+        r.textContent = finalSymbols[idx];
+      });
+
+      totalCount++;
+      totalCountEl.textContent = totalCount + '회';
+
+      if (outcomeType === '3') {
+        win3Count++;
+        win3CountEl.textContent = win3Count + '회';
+        resultBox.className = 'result-box win-1';
+        resultBox.textContent = '🎊 축하합니다! 같은 그림 3개 일치 (1등) 🎊';
+      } else if (outcomeType === '2') {
+        win2Count++;
+        win2CountEl.textContent = win2Count + '회';
+        resultBox.className = 'result-box win-2';
+        resultBox.textContent = '✨ 당첨! 같은 그림 2개 일치 (참가상) ✨';
+      } else {
+        resultBox.className = 'result-box';
+        resultBox.textContent = '🙂 아쉽네요! 모두 다릅니다. 다음 기회에!';
+      }
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+    }, 1100);
+  });
+
+  // Password Modal Logic
+  openAdminBtn.addEventListener('click', () => {
+    pwInput.value = '';
+    pwError.style.display = 'none';
+    pwModal.classList.add('open');
+    setTimeout(() => pwInput.focus(), 50);
+  });
+
+  closePwModal.addEventListener('click', () => {
+    pwModal.classList.remove('open');
+  });
+
+  function checkPassword() {
+    if (pwInput.value === ADMIN_PW) {
+      pwModal.classList.remove('open');
+      openAdminSettings();
+    } else {
+      pwError.style.display = 'block';
+      pwInput.value = '';
+      pwInput.focus();
+    }
+  }
+
+  submitPwBtn.addEventListener('click', checkPassword);
+  pwInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkPassword();
+  });
+
+  // Admin Settings Modal Logic
+  function openAdminSettings() {
+    prob3Range.value = prob3;
+    prob3Num.value = prob3;
+    prob2Range.value = prob2;
+    prob2Num.value = prob2;
+    updateProbPreview();
+    adminModal.classList.add('open');
+  }
+
+  closeAdminModal.addEventListener('click', () => {
+    adminModal.classList.remove('open');
+  });
+
+  function updateProbPreview() {
+    const p3 = Number(prob3Num.value) || 0;
+    const p2 = Number(prob2Num.value) || 0;
+    const sum = p3 + p2;
+    if (sum > 100) {
+      probError.style.display = 'block';
+      prob0Display.textContent = '오류 (100% 초과)';
+      saveProbBtn.disabled = true;
+      saveProbBtn.style.opacity = '0.5';
+    } else {
+      probError.style.display = 'none';
+      prob0Display.textContent = (100 - sum) + '%';
+      saveProbBtn.disabled = false;
+      saveProbBtn.style.opacity = '1';
+    }
+  }
+
+  prob3Range.addEventListener('input', () => {
+    prob3Num.value = prob3Range.value;
+    updateProbPreview();
+  });
+  prob3Num.addEventListener('input', () => {
+    let v = Math.max(0, Math.min(100, Number(prob3Num.value) || 0));
+    prob3Range.value = v;
+    updateProbPreview();
+  });
+
+  prob2Range.addEventListener('input', () => {
+    prob2Num.value = prob2Range.value;
+    updateProbPreview();
+  });
+  prob2Num.addEventListener('input', () => {
+    let v = Math.max(0, Math.min(100, Number(prob2Num.value) || 0));
+    prob2Range.value = v;
+    updateProbPreview();
+  });
+
+  resetProbBtn.addEventListener('click', () => {
+    prob3Num.value = 10;
+    prob3Range.value = 10;
+    prob2Num.value = 30;
+    prob2Range.value = 30;
+    updateProbPreview();
+  });
+
+  resetStatsBtn.addEventListener('click', () => {
+    totalCount = 0;
+    win3Count = 0;
+    win2Count = 0;
+    totalCountEl.textContent = '0회';
+    win3CountEl.textContent = '0회';
+    win2CountEl.textContent = '0회';
+    resultBox.className = 'result-box';
+    resultBox.textContent = '준비됐나요? 버튼을 눌러 보세요!';
+  });
+
+  saveProbBtn.addEventListener('click', () => {
+    const p3 = Math.max(0, Math.min(100, Number(prob3Num.value) || 0));
+    const p2 = Math.max(0, Math.min(100, Number(prob2Num.value) || 0));
+    if (p3 + p2 <= 100) {
+      prob3 = p3;
+      prob2 = p2;
+      adminModal.classList.remove('open');
+    }
+  });
+</script>
+
+</body>
+</html>
